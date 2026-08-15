@@ -2,10 +2,10 @@
 
 Last updated: 2026-08-15 16:30 EDT · Session: S-e551b7e4
 
-Shared continuity checkpoint. NOT a full handoff — see `Wikiglobe/CHANGELOG.txt` (full history), `Wikiglobe/CODE_SUMMARY.txt` (architecture/limitations), and `Wikiglobe/CLAUDE.md` (project conventions/guardrails) for that.
+Shared continuity checkpoint. NOT a full handoff — see `CHANGELOG.txt` (full history), `CODE_SUMMARY.txt` (architecture/limitations), and `CLAUDE.md` (project conventions/guardrails) for that.
 
 ## 1. What Claude is currently working on
-This session (S-e551b7e4): maintaining the project's instruction system in `CLAUDE.md` (root) — most recently the ETA/TODO checkpoint system (Sections 1a/2). No WikiGlobe application code touched by this session.
+This session (S-e551b7e4): maintaining the project's instruction system in the root `CLAUDE.md` (`J:\CLAUDE\PROJECTS`) — most recently the ETA/TODO checkpoint system (Sections 1a/2). No WikiGlobe application code touched by this session.
 
 Separately, a concurrent WikiGlobe implementation thread has been actively modifying app files today (`Project Deliverables/wikiglobe.html`, `events/wikiglobe-events.js`, `terrain/mountains-terrain.js`, `responsive/wikiglobe-responsive.css`) — status below is reconstructed from `CHANGELOG.txt`, not from this session's own work.
 
@@ -20,7 +20,7 @@ Separately, a concurrent WikiGlobe implementation thread has been actively modif
 - Phase 2 (Terrain refinement): opacity fix, sidebar metadata verification, Gate-validated (clickability issue found here is what the later coordinate fix resolved).
 
 ## 4. Still pending
-- Filled-region event polygons: explicitly not yet implemented (deferred per spec — see `Wikiglobe/CLAUDE.md`).
+- Filled-region event polygons: explicitly not yet implemented (deferred per spec — see `CLAUDE.md`).
 - Phase 3 (Filled Regions + Water), Phase 4 (Occurrences), Phase 5 (Lines/Transportation) of the stabilization work order: not confirmed complete.
 - Full close-up visual re-verification of 5 of the 6 new event markers (confetti/wheel/explosion) — see Known issues.
 
