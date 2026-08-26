@@ -5,12 +5,8 @@ A single self-contained HTML page: stick figures walk onto two platforms
 their own, and react to clicks with real Matter.js physics — no keyframed
 "falling" or "flying" animation, no scripted reactions. Falling, getting
 catapulted, mid-air punches, and getting back up are all forces/impulses
-handed to the physics engine. Walking/idling itself is **kinematic, not
-physics-simulated** — the figure's position and jointed-limb pose are
-computed directly each frame (real forward kinematics for the legs/arms,
-not a physics spring), which is what keeps it standing exactly on the
-platform instead of sliding or floating; the moment a figure is clicked,
-it becomes a full ragdoll and physics takes over completely.
+handed to the physics engine; only the walk-cycle limb motion and idle sway
+are procedural (parametric offsets driven by phase/speed, not canned clips).
 
 See `PROJECT_PROGRESS.md` for the honest state-of-the-project narrative —
 this file is the how-to-run reference.
