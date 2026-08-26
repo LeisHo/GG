@@ -9,7 +9,9 @@ debugging pass that found and fixed why figures never appeared/landed),
 and session 3 (2026-08-26, a two-category collision redesign + splitting
 every limb into two jointed segments + a real size-vs-blur shadow rework).
 Session 4 (2026-08-26) found and fixed the root cause of the floating bug
-session 3 left as a known limitation — see below.
+session 3 left as a known limitation — see below. Session 5 (2026-08-26)
+replaced force-based walking with fully kinematic walking, eliminating the
+sliding/floating problem class outright rather than continuing to tune it.
 
 **Single self-contained HTML file, Matter.js from a CDN.** No backend, no
 build step, no bundler — see `.claude/CLAUDE.md` for why this is a
@@ -479,3 +481,80 @@ per the prior turn's request).
   analytically — the exact mechanism by which an over-strong `springTo`
   gain produces a *sustained one-directional* drift (rather than a
   symmetric oscillation) was observed and fixed, but not fully explained.
+
+---
+
+## Session 5 — 2026-08-26 — kinematic walking (the real fix)
+
+User: "the stickmen aren't really walking, they end up sliding around" —
+and suggested the actual right architecture directly: kinematically
+translate the whole figure horizontally and just animate the legs, rather
+than physically simulating the walk. This is a better fix than anything
+tried in session 4, and it isn't a workaround — it eliminates the entire
+problem class (force fighting collision/joints) instead of tuning it.
+
+### What changed
+`applyLimbControl`/`springTo`/`springLocal`/`chainLeg`/`chainArm` — the
+entire force-based walk controller from sessions 1-4 — are gone. In their
+place, while a figure is `walking`, `idle`, or `fleeing`:
+- `poseKinematic()` runs every tick and directly sets every body's
+  position and angle (`Body.setPosition`/`setAngle`, velocity zeroed) —
+  nothing is chased with a force, so there's nothing left to fight
+  collision or the joint solver.
+- The torso moves via a tracked `this.kinX` (updated by
+  `dir * 96 * speedMul * dt`, i.e. real px/second, clamped so it can't
+  overshoot `walkTargetX`) and sits at a deterministic standing height —
+  no physics involved in "staying on the platform" at all for these
+  states.
+- Legs and arms are placed by real forward kinematics from the hip/
+  shoulder outward (`placeLegKinematic`/`placeArmKinematic`): thigh angle
+  from a swing formula, knee position derived from the thigh's actual
+  placed end point, same chain for the shin — geometrically exact every
+  frame, not converging toward something.
+- Fixed a real bug found while writing this: arms were resting horizontal
+  (built with a horizontal local axis, angle 0 = pointing straight out to
+  the side — a "T-pose"), never corrected in any prior session since none
+  of them had a working live screenshot to catch it visually. Arms now
+  hang from a `sign * PI/2` baseline angle with the swing applied around
+  that, so they hang down at rest like a real figure's arms.
+- Real ragdoll physics (falling/flying/punch, `checkLanding`) is untouched
+  — the kinematic layer only applies to the 3 "controlled and stationary
+  on a platform" states. `gettingUp` also stays a real physics phase (just
+  an angle-correction nudge + real collision, the same combination proven
+  stable in session 4's isolation tests) until it's upright, then hands
+  off to kinematic walking.
+
+Also this turn: arms lengthened 10% (`upperArmLen`/`foreArmLen * 1.1`).
+
+### Verification
+Live-driven test, 10 figures over ~15 simulated seconds: feet-to-platform
+gap **-0.2 to 2.9px** for every walking/idle figure (previously ~16px
+worst case after session 4's tuning pass) — essentially exact, not just
+improved. Torso angle reads exactly `0` for every controlled figure (no
+tilt at all, as expected — nothing physical is acting on them). Confirmed
+`torso.position.x === kinX` exactly, confirming the kinematic sync is
+correct. Separately re-verified falling/catapult still work normally
+(ragdoll physics untouched) and single-entry spawn gating still holds
+(`maxSimultaneousEntering: 1`).
+
+### Known limitations (session 5 update)
+- All of session 4's "float not eliminated" limitation is superseded —
+  it's now effectively eliminated for walking/idle/fleeing. What's left is
+  the same as before: nobody has watched this move in a real composited
+  browser frame, so whether the *look* of the walk cycle (leg swing
+  amplitude/timing, arm counter-swing) actually reads as natural gait is
+  still unverified, only that it's geometrically exact and physically
+  stable.
+- A controlled (walking/idle) figure is effectively immovable by
+  collision now — since its position is force-set every tick, a ragdoll
+  figure bumping into it won't budge it (the ragdoll bounces off normally;
+  the walker doesn't react). Not something the user has asked about; flag
+  if it ever looks wrong in practice.
+
+### Repository
+Committed and pushed: `STICKO/` was untracked until this session (the
+git repo root is shared across all of `J:\CLAUDE\PROJECTS`, one level up —
+scoped `git add STICKO/` specifically, since the repo has a large amount
+of unrelated, uncommitted work in progress across other project folders).
+Pushed to `origin/master` at `https://github.com/LeisHo/GG.git`,
+commit `5e24e3d`.
